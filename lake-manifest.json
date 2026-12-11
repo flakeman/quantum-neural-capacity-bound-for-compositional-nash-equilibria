@@ -1,0 +1,6 @@
+{"version": "1.3.0",
+ "packagesDir": ".lake/packages",
+ "packages": [],
+ "name": "«quantum-neural-capacity-bound-for-compositional-nash-equilibria»",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}

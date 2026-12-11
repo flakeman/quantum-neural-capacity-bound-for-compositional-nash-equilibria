@@ -1,0 +1,9 @@
+name = "quantum-neural-capacity-bound-for-compositional-nash-equilibria"
+version = "0.1.0"
+defaultTargets = ["Module", "Challenge"]
+
+[[lean_lib]]
+name = "Module"
+
+[[lean_lib]]
+name = "Challenge"

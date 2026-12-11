@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use this formalization, please cite it as below."
+title: "A Quantum–Neural Capacity Bound for Compositional Nash Equilibria (Lean 4)"
+authors:
+  - family-names: "Куланов"
+    given-names: "Владимир"
+repository-code: "https://github.com/flakeman/quantum-neural-capacity-bound-for-compositional-nash-equilibria"
+license: "Apache-2.0"

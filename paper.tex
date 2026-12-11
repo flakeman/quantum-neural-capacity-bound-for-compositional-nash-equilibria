@@ -1,0 +1,181 @@
+\documentclass[11pt]{article}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{hyperref}
+
+\title{Quantum Neural Capacity Bound for Compositional Nash Equilibria}
+\author{Vladimir Kulanov}
+\date{}
+
+\newtheorem{theorem}{Theorem}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a capacity inequality formalized in Lean 4 for an abstract
+approximate equilibrium. The result combines a bound on the benefit of a
+current strategy, a lower bound on the benefit of a designated deviation, and
+an approximate equilibrium condition. If the number of quantum labels is at
+most $2^q$, the number of context states is at most $2^c$, and each
+label--context pair covers at most $r$ units of benefit, then the benchmark
+$m n$, adjusted by the current cost, is bounded by
+$2^q2^c r$ plus the deviation cost and equilibrium tolerance. The result is
+an elementary inequality over natural numbers; its interpretation as a
+statement about quantum or neural systems depends on separately establishing
+the stated assumptions.
+\end{abstract}
+
+\section{Introduction and Motivation}
+
+Capacity bounds relate the resources available to a system to the outcomes it
+can represent or achieve. In compositional signaling models, one may describe
+resources in terms of a set of labels, a set of contexts, and a coverage
+budget for each label--context pair. Equilibrium reasoning then compares a
+current strategy with an alternative strategy.
+
+The formal result studied here isolates the arithmetic core of such an
+argument. It does not construct a quantum neural model or prove a physical
+capacity theorem. Instead, it shows exactly what follows when the proposed
+capacity and equilibrium inequalities are supplied as hypotheses. This
+separation makes the mathematical dependence of the conclusion explicit and
+allows applications to discharge the hypotheses using their own models.
+
+\section{Mathematical Model and Definitions}
+
+Let $S$ be a type of strategies, and let $B,K:S\to\mathbb N$ denote benefit
+and cost. Let $s,t\in S$ be the current strategy and a designated deviation,
+respectively. All quantities in this paper are natural numbers, including
+zero.
+
+Write $L$ for the number of quantum labels, $C$ for the number of context
+states, $q$ and $c$ for their respective resource parameters, $r$ for the
+coverage per label--context pair, and $\varepsilon$ for the equilibrium
+tolerance. The capacity assumptions are
+$$
+L\leq 2^q,\qquad C\leq 2^c,\qquad B(s)\leq (LC)r.
+$$
+For given benchmark parameters $m,n\in\mathbb N$, the designated deviation
+is assumed to satisfy
+$$
+mn\leq B(t).
+$$
+The current strategy satisfies the following $\varepsilon$-equilibrium
+condition against every action $a\in S$:
+$$
+B(a)+K(s)\leq B(s)+K(a)+\varepsilon.
+$$
+This cross-multiplied form avoids subtraction in $\mathbb N$. It expresses
+that the benefit of any deviation, after accounting for the current cost, is
+at most the current benefit plus the deviation cost and tolerance. The
+formalization does not define a multi-player game; this condition is the
+entire equilibrium premise used by the theorem.
+
+\section{Main Theorem and Proof Sketch}
+
+\begin{theorem}[Equilibrium capacity]
+Under the assumptions above,
+$$
+mn+K(s)\leq (2^q2^c)r+K(t)+\varepsilon.
+$$
+\end{theorem}
+
+\begin{proof}
+The deviation lower bound and monotonicity of addition give
+$$
+mn+K(s)\leq B(t)+K(s).
+$$
+Applying the equilibrium condition at $a=t$ yields
+$$
+B(t)+K(s)\leq B(s)+K(t)+\varepsilon.
+$$
+The coverage hypothesis bounds $B(s)$ by $(LC)r$. Finally,
+multiplication is monotone on $\mathbb N$, so $L\leq 2^q$ and
+$C\leq 2^c$ imply $(LC)r\leq(2^q2^c)r$. Combining these inequalities
+proves the result.
+\end{proof}
+
+Equivalently, the right-hand capacity term is $2^{q+c}r$, although the Lean
+statement retains the product $(2^q2^c)r$.
+
+\section{Formalization Architecture in Lean 4}
+
+The supplied file imports \texttt{Lean} and declares the namespace
+\texttt{CompositionalSignaling}. Its theorem
+\texttt{equilibrium\_capacity} is polymorphic in the strategy type
+\texttt{Strategy}; benefit and cost are functions from that type to
+\texttt{Nat}. The parameters and assumptions correspond directly to the
+quantities and inequalities above.
+
+The proof is a four-step \texttt{calc} chain. It first lifts
+\texttt{hDeviation} through addition, then specializes
+\texttt{hEquilibrium} to \texttt{deviation}, applies \texttt{hCoverage},
+and finally uses \texttt{Nat.mul\_le\_mul} to lift the label and context
+bounds through multiplication. Applications of \texttt{Nat.add\_le\_add}
+carry these inequalities through the remaining additive terms. Thus the
+proof requires no numerical approximation, subtraction, or additional
+game-theoretic machinery.
+
+\section{Examples and Limitations}
+
+For example, take $q=1$, $c=1$, $r=3$, $L=2$, and $C=2$. If the remaining
+hypotheses hold, the theorem gives
+$$
+mn+K(s)\leq 12+K(t)+\varepsilon.
+$$
+In particular, with $K(s)=K(t)=\varepsilon=0$, any admissible benchmark
+satisfies $mn\leq 12$. This is a conditional illustration: the existence of
+strategies satisfying the hypotheses must still be established in a concrete
+model.
+
+The theorem does not derive the bounds $L\leq 2^q$ or $C\leq 2^c$ from
+quantum mechanics, nor does it define quantum states, neural networks,
+entanglement, measurements, or a communication protocol. It also does not
+establish the existence of an equilibrium or a deviation with the required
+benefit. Its variables are natural numbers, so real-valued utilities and
+probabilistic or approximate physical models require further formalization.
+The universal equilibrium premise is stronger than needed for this
+particular conclusion: the proof uses it only at the designated deviation.
+
+\section{Verification and Reproducibility}
+
+Place the supplied Lean source in \texttt{Proof.lean} in a Lean 4 project
+configured to include that module, and run
+\begin{verbatim}
+lake build
+\end{verbatim}
+with a compatible Lean toolchain. The displayed source contains zero
+\texttt{sorry} placeholders. A successful build checks the theorem against
+the definitions and assumptions in the configured environment; the source
+alone does not establish that a build was run for this paper. Record the Lean
+toolchain version and project configuration when reproducing the check.
+
+\begin{thebibliography}{9}
+
+\bibitem{nash1950}
+J. Nash,
+``Equilibrium Points in $n$-Person Games,''
+\emph{Proceedings of the National Academy of Sciences},
+vol.~36, no.~1, pp.~48--49, 1950.
+\href{https://doi.org/10.1073/pnas.36.1.48}
+{doi:10.1073/pnas.36.1.48}.
+
+\bibitem{holevo1973}
+A. S. Holevo,
+``Bounds for the Quantity of Information Transmitted by a Quantum
+Communication Channel,''
+\emph{Problems of Information Transmission},
+vol.~9, no.~3, pp.~177--183, 1973.
+
+\bibitem{demoura2021}
+L. de Moura and S. Ullrich,
+``The Lean 4 Theorem Prover and Programming Language,''
+in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer
+Science, vol.~12699, pp.~625--635, Springer, 2021.
+\href{https://doi.org/10.1007/978-3-030-79876-5_37}
+{doi:10.1007/978-3-030-79876-5\_37}.
+
+\end{thebibliography}
+\end{document}
